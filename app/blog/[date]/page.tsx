@@ -18,12 +18,6 @@ function replaceImageUrl(input: string) {
   return input.replace(/\.{2}\/public\/img\/posts/gim, 'https://raw.githubusercontent.com/daivdyang/next.js/main/public/img/posts')
 }
 
-function stripHackMDImageSize(input: string) {
-  // HackMD image size syntax is not standard markdown, remove it so the image still renders
-  // ![alt](https://example.com/a.png =250x) -> ![alt](https://example.com/a.png)
-  return input.replace(/(!\[[^\]]*\]\(\S+)\s+=\d*x\d*\)/g, '$1)')
-}
-
 export default async function Page({ params } :{ params : Promise<{ date: string }> }) {
   const { date } = await params
   const list = await mdCache()
@@ -32,7 +26,7 @@ export default async function Page({ params } :{ params : Promise<{ date: string
   if (!post) {
     notFound()
   }
-  const fileContent = stripHackMDImageSize(replaceImageUrl(post.content))
+  const fileContent = replaceImageUrl(post.content)
   const processContent = await unified()
     .use(remarkParse)
     .use(remarkGfm)

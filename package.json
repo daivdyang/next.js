@@ -15,6 +15,7 @@
     "@headlessui/react": "^2.2.3",
     "@react-spring/web": "^10.0.0",
     "@types/mdx": "^2.0.13",
+    "mdast-util-to-string": "^4.0.0",
     "motion": "^12.12.0",
     "next": "15.3.0",
     "react": "19.1.0",
@@ -26,11 +27,13 @@
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
-    "unified": "^11.0.5"
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
     "@cloudflare/next-on-pages": "^1.13.12",
     "@tailwindcss/typography": "^0.5.16",
+    "@types/mdast": "^4.0.4",
     "@types/node": "^20",
     "@types/react": "19.1.2",
     "@types/react-dom": "19.1.2",

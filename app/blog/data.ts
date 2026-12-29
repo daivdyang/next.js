@@ -1,5 +1,6 @@
 import { cache } from 'react'
 import readingTime, { type ReadTimeResults } from 'reading-time'
+import { getSummary } from './summary'
 
 export const mdFileList = [
   { date: '2025-08-15-01.md' },
@@ -39,16 +40,22 @@ type MarkDownInfo = {
 
 const Unknown = 'Unknown'
 
+function stripHackMDImageSize(input: string) {
+  // HackMD image size syntax is not standard markdown, remove it so the image still renders
+  // ![alt](https://example.com/a.png =250x) -> ![alt](https://example.com/a.png)
+  return input.replace(/(!\[[^\]]*\]\(\S+)\s+=\d*x\d*\)/g, '$1)')
+}
+
 // markdown file list cache
 export const mdCache = cache(async () => {
   const list: MarkDownInfo[] = []
   for (const { date } of mdFileList) {
     const url = getUrl(date)
-    const mdContent = await (await fetch(url, { next: { revalidate: 24 * 3600 } })).text()
+    const rawContent = await (await fetch(url, { next: { revalidate: 24 * 3600 } })).text()
+    const mdContent = stripHackMDImageSize(rawContent)
     const stats = readingTime(mdContent)
     const [displayDate] = /\d{4}-\d{2}-\d{2}/.exec(date) ?? []
     const [, title] = /^# (.+)\n/.exec(mdContent) ?? []
-    const [, description] = /#.+\n\n(.+)/.exec(mdContent) ?? []
 
     list.push({
       date,
@@ -56,7 +63,7 @@ export const mdCache = cache(async () => {
       stats,
       displayDate: displayDate ?? Unknown,
       title: title ?? Unknown,
-      description: !description ? Unknown : description.slice(0, 20) + '...'
+      description: getSummary(mdContent)
     })
   }
 

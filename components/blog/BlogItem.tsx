@@ -43,9 +43,11 @@ const BlogItem: React.FC<BlogItemProps> = ({ info }) => {
         <h3 className={`text-lg font-semibold ${isMilestone ? 'text-amber-700 dark:text-amber-300' : 'text-gray-900 dark:text-white'}`}>
           {title}
         </h3>
-        <p className="text-sm font-normal text-gray-600 dark:text-gray-300">
-          {description}
-        </p>
+        {description && (
+          <p className="line-clamp-2 text-sm font-normal text-gray-600 dark:text-gray-300">
+            {description}
+          </p>
+        )}
       </div>
     </li>
   );
