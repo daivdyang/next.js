@@ -1,6 +1,7 @@
 import { cache } from 'react'
 import readingTime, { type ReadTimeResults } from 'reading-time'
 import { getSummary } from './summary'
+import { parseFrontmatter } from './frontmatter'
 
 export const mdFileList = [
   { date: '2025-08-15-01.md' },
@@ -46,25 +47,32 @@ function stripHackMDImageSize(input: string) {
   return input.replace(/(!\[[^\]]*\]\(\S+)\s+=\d*x\d*\)/g, '$1)')
 }
 
+/** turn a post file's raw markdown into the info the blog list and post page need */
+export function parsePost(date: string, rawContent: string): MarkDownInfo {
+  // frontmatter is metadata, keep it out of the rendered content, reading time and summary
+  const { data: frontmatter, content } = parseFrontmatter(rawContent, date)
+  const mdContent = stripHackMDImageSize(content)
+  const stats = readingTime(mdContent)
+  const [displayDate] = /\d{4}-\d{2}-\d{2}/.exec(date) ?? []
+  const [, title] = /^\s*# (.+)/.exec(mdContent) ?? []
+
+  return {
+    date,
+    content: mdContent,
+    stats,
+    displayDate: displayDate ?? Unknown,
+    title: title?.trim() || Unknown,
+    description: frontmatter.description ?? getSummary(mdContent)
+  }
+}
+
 // markdown file list cache
 export const mdCache = cache(async () => {
   const list: MarkDownInfo[] = []
   for (const { date } of mdFileList) {
     const url = getUrl(date)
     const rawContent = await (await fetch(url, { next: { revalidate: 24 * 3600 } })).text()
-    const mdContent = stripHackMDImageSize(rawContent)
-    const stats = readingTime(mdContent)
-    const [displayDate] = /\d{4}-\d{2}-\d{2}/.exec(date) ?? []
-    const [, title] = /^# (.+)\n/.exec(mdContent) ?? []
-
-    list.push({
-      date,
-      content: mdContent,
-      stats,
-      displayDate: displayDate ?? Unknown,
-      title: title ?? Unknown,
-      description: getSummary(mdContent)
-    })
+    list.push(parsePost(date, rawContent))
   }
 
   return list
