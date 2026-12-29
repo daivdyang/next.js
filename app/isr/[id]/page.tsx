@@ -29,7 +29,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </ul>
           <div>
             PS: 
-            <a className="text-[blue]" href='https://github.com/cloudflare/next-on-pages/blob/main/packages/next-on-pages/docs/supported.md#incremental-static-regeneration' target='_blank'>Cloudflare not support <b>ISR</b></a>
+            <a className="text-[blue]" href='https://opennext.js.org/cloudflare/caching' target='_blank'>This site uses the OpenNext static assets cache on Cloudflare, which does not support <b>ISR</b> revalidation</a>
             , only can test on local build & local start
           </div>
         </div>
@@ -58,8 +58,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   )
 }
 
-// cloudflare not support ISR, only can test on local run build & local run start 
-// https://github.com/cloudflare/next-on-pages/blob/main/packages/next-on-pages/docs/supported.md#incremental-static-regeneration
+// the OpenNext static assets cache (open-next.config.ts) is read-only, so revalidation only works on local build & local start;
+// switch to the R2 incremental cache to support ISR on Cloudflare: https://opennext.js.org/cloudflare/caching
 
 // Next.js will invalidate the cache when a
 // request comes in, at most once every 60 seconds.

@@ -1,7 +1,5 @@
 import { NextRequest } from "next/server"
 
-export const runtime = 'edge'
-
 export async function GET(request: NextRequest, others: { params: Promise<unknown> }) {
   console.log('[get] request', request.nextUrl, others)
   const parameters = await others.params

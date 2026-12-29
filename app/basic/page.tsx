@@ -1,7 +1,6 @@
 import { ClientComp1 } from './ClientComp1';
 import { ServerComp1 } from './ServerComp1';
 
-
 export default function Page() {
     console.log('exec basic');
 
@@ -18,4 +17,5 @@ export default function Page() {
     )
 }
 
-export const runtime = 'edge'
+// render on every request so the 2s server component delay is visible (static prerendering would hide it)
+export const dynamic = 'force-dynamic'

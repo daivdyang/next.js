@@ -28,5 +28,5 @@ export default function Page() {
     )
 }
 
-// need add this for build time using 
-export const runtime = 'edge'
+// render on every request so the delayed server components stream in (static prerendering would hide it)
+export const dynamic = "force-dynamic"
