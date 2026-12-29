@@ -43,7 +43,26 @@ const ThemeSwitch = () => {
     setMenuOpen(false)
   }
 
-  if (!mounted) return null
+  if (!mounted) {
+    // Before hydration React does not know the saved theme yet, but themeScript has
+    // already set the `dark` class on <html>: render both static icons and let CSS show
+    // the right one. Same wrappers and size as the real switch, so nothing shifts when
+    // it takes over after mount.
+    return (
+      <div className="mr-5" aria-hidden="true">
+        <div className="relative mt-1 inline-block text-left">
+          <button type="button" tabIndex={-1}>
+            <div className="dark:hidden">
+              <DarkModeSwitch checked={false} onChange={() => {}} size={24} />
+            </div>
+            <div className="hidden dark:block">
+              <DarkModeSwitch checked onChange={() => {}} size={24} />
+            </div>
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div ref={menubarRef} className="mr-5">
