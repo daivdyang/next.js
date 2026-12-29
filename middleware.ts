@@ -1,47 +1,59 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { VISIT_COOKIE, VISIT_HEADER } from './app/middleware-test/constants'
 
-const allowedOrigins = ['https://acme.com', 'https://my-app.org', 'https://nextjs.org']
- 
+// Middleware practice, shown on the /middleware-test page.
+// Only paths under /middleware-test run through this function (see config.matcher).
+
+// Cross-origin requests get Access-Control-Allow-Origin only from these origins.
+// Try it from the browser console on https://nextjs.org:
+//   fetch('https://<this site>/middleware-test/api').then(r => r.json())
+const allowedOrigins = ['https://nextjs.org', 'http://localhost:3000']
+
 const corsOptions = {
-  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 }
 
-export async function middleware(request: NextRequest) {
-  console.log('[middleware] url:', request.url);
-
+export function middleware(request: NextRequest) {
   const origin = request.headers.get('origin') ?? ''
-  const isAllowOrigin = allowedOrigins.includes(origin)
-
-  const isPreFlight = request.method === 'OPTIONS'
-  console.log('isAllowOrigin', isAllowOrigin)
-  if(isPreFlight) {
-    const preflightHeaders = {
-      ...(isAllowOrigin && { 'Access-Control-Allow-Origin': origin }),
-      ...corsOptions
-    }
-
-    return NextResponse.json({}, { headers: preflightHeaders })
+  const corsHeaders: Record<string, string> = {
+    ...corsOptions,
+    // the response differs per Origin, so caches must not share it across origins
+    Vary: 'Origin',
+    // only echo the origin back when it is in the allow list
+    ...(allowedOrigins.includes(origin) && { 'Access-Control-Allow-Origin': origin }),
   }
 
-  const response = NextResponse.next()
-
-  if (isAllowOrigin) {
-    response.headers.set('Access-Control-Allow-Origin', origin)
+  // 1. CORS preflight: answer directly, no page or route handler runs
+  if (request.method === 'OPTIONS') {
+    return new NextResponse(null, { status: 204, headers: corsHeaders })
   }
 
-  Object.entries(corsOptions).forEach(([key, value]) => {
-    response.headers.set(key, value)
-  })
-  
-  if (request.url.includes('/api/')) {
-    return NextResponse.json({ name: 'Tester' }, { headers: { 'Access-Control-Allow-Origin': origin, 'x-data-test': 'abc' }})
+  // 2. respond directly from middleware: there is no app/middleware-test/api route
+  if (request.nextUrl.pathname === '/middleware-test/api') {
+    return NextResponse.json(
+      { message: 'response from middleware', method: request.method, time: new Date().toISOString() },
+      { headers: { ...corsHeaders, 'x-data-test': 'abc' } },
+    )
   }
 
-  // can read cookie, but set cookie is invalid here
+  // 3. continue to the page, passing data both ways:
+  //    request header -> read by the page with headers()
+  //    response header and cookie -> sent to the browser
+  //    (a Server Component cannot set cookies, but middleware can)
+  const previous = Number.parseInt(request.cookies.get(VISIT_COOKIE)?.value ?? '', 10)
+  const visits = (Number.isInteger(previous) && previous >= 0 ? previous : 0) + 1
+
+  const requestHeaders = new Headers(request.headers)
+  requestHeaders.set(VISIT_HEADER, String(visits))
+
+  const response = NextResponse.next({ request: { headers: requestHeaders } })
+  response.headers.set('x-middleware-demo', 'hello from middleware')
+  response.cookies.set(VISIT_COOKIE, String(visits), { path: '/middleware-test', maxAge: 60 * 60 })
+  return response
 }
 
 export const config = {
-  matcher: ['/api/:path*', '/cookie-test']
+  matcher: ['/middleware-test/:path*'],
 }

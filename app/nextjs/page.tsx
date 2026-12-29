@@ -25,6 +25,10 @@ export default async function Page() {
             <Link href={'/cookie-test'}>Cookie Test</Link>
           </li>
           <li className="mb-2">
+            {/* no prefetch: each request through middleware bumps the visit counter */}
+            <Link href={'/middleware-test'} prefetch={false}>Middleware Test</Link>
+          </li>
+          <li className="mb-2">
             <Link href={'/route-streaming'}>Route Streaming</Link>
           </li>
           <li className="mb-2">
