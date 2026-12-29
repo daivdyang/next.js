@@ -46,7 +46,7 @@ export default async function Page({ params } :{ params : Promise<{ date: string
         <div>{post.displayDate}</div>
         <div className='text-[gray]'>{post.stats.text}</div>
       </div>
-      <article className='prose lg:prose-xl' dangerouslySetInnerHTML={{ __html: htmlContent }}></article>
+      <article className='prose dark:prose-invert lg:prose-xl' dangerouslySetInnerHTML={{ __html: htmlContent }}></article>
     </div>
   )
 }

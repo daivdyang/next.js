@@ -28,7 +28,7 @@ const config: Config = {
         heading: colors.blue,
         gray: colors.gray,
       },
-      typography: ({ theme }: { theme: (arg: string) => void }) => ({
+      typography: ({ theme }: { theme: (path: string) => string }) => ({
         DEFAULT: {
           css: {
             a: {
@@ -36,7 +36,8 @@ const config: Config = {
               '&:hover': {
                 color: `${theme('colors.primary.600')}`,
               },
-              code: { color: theme('colors.primary.400') },
+              // primary.400 is too light on the gray.100 inline code background
+              code: { color: theme('colors.primary.700') },
             },
             'h1,h2': {
               fontWeight: '700',
@@ -45,8 +46,22 @@ const config: Config = {
             h3: {
               fontWeight: '600',
             },
+            // inline code: a tinted chip so it stands out from the page background
             code: {
-              color: theme('colors.indigo.500'),
+              color: theme('colors.indigo.600'),
+              backgroundColor: theme('colors.gray.100'),
+              padding: '0.15em 0.35em',
+              borderRadius: theme('borderRadius.DEFAULT'),
+            },
+            // the chip replaces the default backtick decoration
+            'code::before': { content: 'none' },
+            'code::after': { content: 'none' },
+            // code blocks keep their own background and text color, not the inline chip
+            'pre code': {
+              color: 'inherit',
+              backgroundColor: 'transparent',
+              padding: '0',
+              borderRadius: '0',
             },
           },
         },
@@ -61,6 +76,20 @@ const config: Config = {
             },
             'h1,h2,h3,h4,h5,h6': {
               color: theme('colors.gray.100'),
+            },
+            // the default translucent black is indistinguishable from the dark page background
+            pre: {
+              backgroundColor: theme('colors.gray.800'),
+              border: `1px solid ${theme('colors.gray.700')}`,
+            },
+            code: {
+              color: theme('colors.indigo.300'),
+              backgroundColor: theme('colors.gray.800'),
+            },
+            // invert rules are more specific than DEFAULT, so repeat the code block reset here
+            'pre code': {
+              color: 'inherit',
+              backgroundColor: 'transparent',
             },
           },
         },
