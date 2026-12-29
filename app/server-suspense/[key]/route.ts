@@ -22,10 +22,12 @@ export async function POST(request: NextRequest, others: { params: Promise<unkno
       if (value) {
         console.log('push chunk', value)
         chunks.push(value)
-        str += decoder.decode(value)
+        // stream: true keeps multi-byte chars split across chunks intact
+        str += decoder.decode(value, { stream: true })
       }
       isDone = done
-    } while(isDone)
+    } while (!isDone)
+    str += decoder.decode()
     console.log(`request body(${str})`)
   }
   const parameters = await others.params

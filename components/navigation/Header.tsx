@@ -7,7 +7,7 @@ import Link from '../mdxcomponents/Link'
 import MobileNav from './MobileNav'
 import ThemeSwitch from '../theme/ThemeSwitch'
 // import SearchButton from '../search/SearchButton'
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 
 const Header = () => {
   const pathname = usePathname()
