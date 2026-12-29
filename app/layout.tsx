@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { ThemeProvider } from '@/components/theme/ThemeContext'
+import { themeScript } from '@/components/theme/themeScript'
 import SectionContainer from '@/components/SectionContainer'
 import Header from '@/components/navigation/Header'
 import Footer from '@/components/navigation/Footer'
@@ -28,10 +29,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} scroll-smooth`}>
-      <meta name="msapplication-TileColor" content="#000000" />
-      <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fff" />
-      <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000" />
+    // themeScript adds the `dark` class and color-scheme to <html> before hydration,
+    // so its attributes intentionally differ from the server render
+    <html lang="en" className={`${geistSans.variable} scroll-smooth`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <meta name="msapplication-TileColor" content="#000000" />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fff" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000" />
+      </head>
       <body
         className={`bg-white pl-[calc(100vw-100%)] text-black antialiased dark:bg-gray-950 dark:text-white ${geistMono.variable} p-4`}
       >

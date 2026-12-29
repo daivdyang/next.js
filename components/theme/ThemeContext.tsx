@@ -1,6 +1,7 @@
 'use client'
 
 import React, { createContext, useState, useContext, useEffect, useRef, useCallback } from 'react'
+import { THEME_STORAGE_KEY } from './themeScript'
 
 export enum Theme {
   LIGHT = 'light',
@@ -16,6 +17,16 @@ interface ThemeContextProps {
 
 const ThemeContext = createContext<ThemeContextProps | undefined>(undefined)
 
+const isTheme = (value: string | null): value is Theme =>
+  Object.values(Theme).includes(value as Theme)
+
+// keep in sync with themeScript, which applies the same thing before hydration
+const applyTheme = (resolved: Theme.LIGHT | Theme.DARK) => {
+  const root = document.documentElement
+  root.classList.toggle('dark', resolved === Theme.DARK)
+  root.style.colorScheme = resolved
+}
+
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setTheme] = useState<Theme>(Theme.SYSTEM)
   const[, setResolvedTheme] = useState<Theme.LIGHT | Theme.DARK>(Theme.LIGHT)
@@ -24,27 +35,21 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const updateTheme = useCallback((newTheme: Theme) => {
     setTheme(newTheme)
-    if (newTheme === Theme.SYSTEM) {
-      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? Theme.DARK
-        : Theme.LIGHT
-      setResolvedTheme(systemTheme)
-      document.documentElement.classList.toggle('dark', systemTheme === Theme.DARK)
-    } else {
-      setResolvedTheme(newTheme)
-      document.documentElement.classList.toggle('dark', newTheme === Theme.DARK)
-    }
-    localStorage.setItem('theme', newTheme)
+    const resolved =
+      newTheme === Theme.SYSTEM
+        ? window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? Theme.DARK
+          : Theme.LIGHT
+        : newTheme
+    setResolvedTheme(resolved)
+    applyTheme(resolved)
+    localStorage.setItem(THEME_STORAGE_KEY, newTheme)
   }, [])
 
   useEffect(() => {
     if (isInitialMount.current) {
-      const savedTheme = localStorage.getItem('theme') as Theme | null
-      if (savedTheme) {
-        updateTheme(savedTheme)
-      } else {
-        updateTheme(Theme.SYSTEM)
-      }
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY)
+      updateTheme(isTheme(savedTheme) ? savedTheme : Theme.SYSTEM)
       setMounted(true)
       isInitialMount.current = false
     }
@@ -57,8 +62,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         updateTheme(Theme.SYSTEM)
       }
     }
-    mediaQuery.addListener(handleChange)
-    return () => mediaQuery.removeListener(handleChange)
+    mediaQuery.addEventListener('change', handleChange)
+    return () => mediaQuery.removeEventListener('change', handleChange)
   }, [theme, updateTheme])
 
   return (
