@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useRef, useState, useSyncExternalStore } from 'react'
 import {
   Menu,
   MenuButton,
@@ -16,34 +16,27 @@ import { useTheme } from './ThemeContext'
 import { useOuterClick } from '../util/useOuterClick'
 import { Theme } from './ThemeContext'
 
+const darkQuery = '(prefers-color-scheme: dark)'
+
+const subscribeSystemDark = (onChange: () => void) => {
+  const mediaQuery = window.matchMedia(darkQuery)
+  mediaQuery.addEventListener('change', onChange)
+  return () => mediaQuery.removeEventListener('change', onChange)
+}
+
 const ThemeSwitch = () => {
   const { theme, setTheme, mounted } = useTheme()
   const [menuOpen, setMenuOpen] = useState<boolean>(false)
-  const [darkModeChecked, setDarkModeChecked] = useState<boolean>(false)
   const menubarRef = useRef<HTMLDivElement | null>(null)
+  const systemDark = useSyncExternalStore(
+    subscribeSystemDark,
+    () => window.matchMedia(darkQuery).matches,
+    () => false,
+  )
+  // the icon always shows the theme in effect, derived instead of synced in effects
+  const darkModeChecked = theme === Theme.SYSTEM ? systemDark : theme === Theme.DARK
 
   useOuterClick(menubarRef, () => setMenuOpen(false))
-
-  useEffect(() => {
-    if (theme === Theme.SYSTEM) {
-      const isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches
-      setDarkModeChecked(isDarkMode)
-    } else {
-      setDarkModeChecked(theme === Theme.DARK)
-    }
-  }, [theme])
-
-  useEffect(() => {
-    if (theme === Theme.SYSTEM) {
-      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-      const handleChange = (e: MediaQueryListEvent) => {
-        setDarkModeChecked(e.matches)
-      }
-
-      mediaQuery.addEventListener('change', handleChange)
-      return () => mediaQuery.removeEventListener('change', handleChange)
-    }
-  }, [theme])
 
   const handleThemeChange = (newTheme: Theme) => {
     setTheme(newTheme)
@@ -58,7 +51,8 @@ const ThemeSwitch = () => {
         <MenuButton aria-label={'theme'}>
           <DarkModeSwitch
             checked={darkModeChecked}
-            onChange={(isChecked) => setDarkModeChecked(isChecked)}
+            // the icon only opens the menu; the theme changes when an option is picked
+            onChange={() => {}}
             onClick={() => setMenuOpen(!menuOpen)}
             size={24}
           />

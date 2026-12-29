@@ -2,11 +2,11 @@
 import { useState, useEffect } from 'react'
 
 export function Hello() {
-  const [count, setCount] = useState<number>(0)
+  // start at 1 directly instead of setting it in an effect, which would render twice
+  const [count, setCount] = useState<number>(1)
 
   useEffect(() => {
     console.log('init Hello comp state')
-    setCount(1)
   }, [])
 
   return (
@@ -18,10 +18,6 @@ export function Hello() {
 }
 
 export function Hello2() {
-    const [text, setText] = useState('')
-  
-    useEffect(() => {
-      setText('BBB')
-    }, [])
+    const [text] = useState('BBB')
     return <div>Hello { text }</div>
   }

@@ -51,6 +51,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       </div>
       <div className="border-4 p-2">
         <div>{`Id: ${id}, revalidate:(${revalidate}s)`}</div>
+        {/* the time this page was generated on the server is the point of this demo, and a
+            Server Component renders once per request, so the impure call is intended here */}
+        {/* eslint-disable-next-line react-hooks/purity */}
         <div>(Server刷新時間)Timestamp: {Date.now()}</div>
       </div>
       <div className="my-4"><Link className="m-2 rounded-xl p-2 bg-[#0000001d]" href={'/nextjs'}>Back</Link></div>

@@ -29,9 +29,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    // themeScript adds the `dark` class and color-scheme to <html> before hydration,
-    // so its attributes intentionally differ from the server render
-    <html lang="en" className={`${geistSans.variable} scroll-smooth`} suppressHydrationWarning>
+    // - suppressHydrationWarning: themeScript adds the `dark` class and color-scheme
+    //   to <html> before hydration, so its attributes intentionally differ from the server render
+    // - data-scroll-behavior: keep smooth scrolling for in-page anchors, but let Next.js
+    //   jump instantly on route changes (Next.js 16 no longer does this by default)
+    <html
+      lang="en"
+      className={`${geistSans.variable} scroll-smooth`}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <meta name="msapplication-TileColor" content="#000000" />

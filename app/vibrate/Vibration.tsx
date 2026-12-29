@@ -1,20 +1,19 @@
 'use client'
-import { useState, useEffect, ChangeEvent } from 'react'
+import { useState, useSyncExternalStore, ChangeEvent } from 'react'
+
+// browser support never changes, so there is nothing to subscribe to
+const subscribeNoop = () => () => {}
 
 
 export default function Vibration() {
   const [time, setTime] = useState(200)
-  const [vibrate, setVibrate] = useState({
-      support: false,
-      done: false,
-  })
+  // false on the server, the real value in the browser
+  const support = useSyncExternalStore(subscribeNoop, () => 'vibrate' in window.navigator, () => false)
 
   const onClickVibration = () => {
-    if (!vibrate.support) return
+    if (!support) return
 
-    setVibrate((state) => ({ ...state, done: false }))
     const isVibrate = window.navigator.vibrate(time)
-    setVibrate((state) => ({...state, done: isVibrate }))
     console.log('isVibrate', isVibrate)
   }
 
@@ -24,14 +23,9 @@ export default function Vibration() {
     setTime(time)
   }
 
-  useEffect(() => {
-    const support = 'vibrate' in window.navigator
-    setVibrate(() => ({ support, done: false }))
-  }, [])
-
   return (
     <div className="border-4 p-4">
-      <div>{ `支援震動: ${vibrate.support.toString()}` }</div>
+      <div>{ `支援震動: ${support.toString()}` }</div>
       <div>
         <label htmlFor="vibrate">震動時間(ms):</label>
         <input type="number" id="vibrate" value={time} onChange={onInputChange} />
