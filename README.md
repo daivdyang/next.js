@@ -51,12 +51,22 @@ npm run dev        # http://localhost:3000
 
 部署目標是 Cloudflare Workers 上的 Worker `my-nextjs`（設定見 `wrangler.jsonc`）。
 
+**自動部署**：push 到 `main` 時，Cloudflare Workers Builds 會自動建置並部署，設定如下：
+
+| 欄位 | 值 |
+|---|---|
+| Build command | `npx opennextjs-cloudflare build` |
+| Deploy command | `npx opennextjs-cloudflare deploy` |
+| Non-production branch deploy command | `npx opennextjs-cloudflare upload` |
+
+**手動部署**：
+
 ```bash
 npx wrangler login   # 第一次需要
 npm run deploy
 ```
 
-- 請使用 `npm run deploy`，不要直接執行 `wrangler deploy`：預渲染的頁面要經由 `opennextjs-cloudflare deploy` 才會放進 static assets 快取。
+- 請使用 `npm run deploy`（或上面的 OpenNext 指令），不要直接執行 `wrangler deploy`：預渲染的頁面要經由 `opennextjs-cloudflare deploy` 才會放進 static assets 快取。
 - 快取使用 OpenNext 的 static assets incremental cache（`open-next.config.ts`），不需要額外的 Cloudflare 資源，但屬於唯讀，不支援 ISR revalidate。
 - 未設定 `IMAGES` binding，`next/image` 會直接回傳原圖。
 
