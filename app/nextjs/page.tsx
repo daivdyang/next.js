@@ -42,6 +42,9 @@ export default async function Page() {
           <li className="mb-2">
             <Link href={'/nextjs/navigation'}>Navigation & Prefetch</Link>
           </li>
+          <li className="mb-2">
+            <Link href={'/nextjs/photos'}>Intercepting Routes (Modal)</Link>
+          </li>
           {/* <li className="mb-2">
             <Link href={'/nextjs/products/A'}>Test StaticParams Page</Link>
           </li>
