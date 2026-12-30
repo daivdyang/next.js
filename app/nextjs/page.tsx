@@ -51,6 +51,9 @@ export default async function Page() {
           <li className="mb-2">
             <Link href={'/nextjs/optimistic'}>Optimistic Update</Link>
           </li>
+          <li className="mb-2">
+            <Link href={'/nextjs/auth'}>Auth</Link>
+          </li>
           {/* <li className="mb-2">
             <Link href={'/nextjs/products/A'}>Test StaticParams Page</Link>
           </li>

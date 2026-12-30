@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { AUTH_PATH, SESSION_COOKIE, loginUrl } from './app/nextjs/auth/constants'
 import { VISIT_COOKIE, VISIT_HEADER } from './app/nextjs/middleware-test/constants'
 
-// Middleware practice, shown on the /nextjs/middleware-test page.
-// Only paths under /nextjs/middleware-test run through this function (see config.matcher).
+// Middleware practice, shown on the /nextjs/middleware-test and /nextjs/auth pages.
+// Only the paths in config.matcher run through this function.
 
 // Cross-origin requests get Access-Control-Allow-Origin only from these origins.
 // Try it from the browser console on https://nextjs.org:
@@ -16,6 +17,17 @@ const corsOptions = {
 }
 
 export function middleware(request: NextRequest) {
+  return request.nextUrl.pathname.startsWith(AUTH_PATH) ? checkLogin(request) : middlewareTest(request)
+}
+
+// Only a shortcut to the login page: any value in the cookie passes.
+// The real check is next to the data, in app/nextjs/auth/dal.ts.
+function checkLogin(request: NextRequest) {
+  if (request.cookies.has(SESSION_COOKIE)) return NextResponse.next()
+  return NextResponse.redirect(new URL(loginUrl(request.nextUrl.pathname), request.url))
+}
+
+function middlewareTest(request: NextRequest) {
   const origin = request.headers.get('origin') ?? ''
   const corsHeaders: Record<string, string> = {
     ...corsOptions,
@@ -55,5 +67,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/nextjs/middleware-test/:path*'],
+  matcher: ['/nextjs/middleware-test/:path*', '/nextjs/auth/dashboard', '/nextjs/auth/admin'],
 }

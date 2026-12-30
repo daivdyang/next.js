@@ -35,6 +35,7 @@ npm run dev        # http://localhost:3000
 | 變數 | 說明 |
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | 網站的正式網址（例如 `https://example.com`），用於 canonical、Open Graph、`sitemap.xml` 與 `robots.txt`。在 build 時讀取，未設定時為 `http://localhost:3000` |
+| `SESSION_SECRET` | `/nextjs/auth` 練習頁的 session 簽章密鑰，至少 32 字元，可用 `openssl rand -base64 32` 產生。在執行時讀取：本機放在 `.env.local`，Cloudflare 設為 Worker 的 Secret。未設定時無法登入，其他頁面不受影響 |
 
 ## 撰寫文章
 
