@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useRef, useState, useSyncExternalStore } from 'react'
+import { Fragment, useSyncExternalStore } from 'react'
 import {
   Menu,
   MenuButton,
@@ -13,7 +13,6 @@ import {
 import { DarkModeSwitch } from './DarkModeSwitch'
 import { Monitor, Moon, Sun } from './icons'
 import { useTheme } from './ThemeContext'
-import { useOuterClick } from '../util/useOuterClick'
 import { Theme } from './ThemeContext'
 
 const darkQuery = '(prefers-color-scheme: dark)'
@@ -26,8 +25,6 @@ const subscribeSystemDark = (onChange: () => void) => {
 
 const ThemeSwitch = () => {
   const { theme, setTheme, mounted } = useTheme()
-  const [menuOpen, setMenuOpen] = useState<boolean>(false)
-  const menubarRef = useRef<HTMLDivElement | null>(null)
   const systemDark = useSyncExternalStore(
     subscribeSystemDark,
     () => window.matchMedia(darkQuery).matches,
@@ -35,13 +32,6 @@ const ThemeSwitch = () => {
   )
   // the icon always shows the theme in effect, derived instead of synced in effects
   const darkModeChecked = theme === Theme.SYSTEM ? systemDark : theme === Theme.DARK
-
-  useOuterClick(menubarRef, () => setMenuOpen(false))
-
-  const handleThemeChange = (newTheme: Theme) => {
-    setTheme(newTheme)
-    setMenuOpen(false)
-  }
 
   if (!mounted) {
     // Before hydration React does not know the saved theme yet, but themeScript has
@@ -65,19 +55,17 @@ const ThemeSwitch = () => {
   }
 
   return (
-    <div ref={menubarRef} className="mr-5">
+    <div className="mr-5">
       <Menu as="div" className="relative mt-1 inline-block text-left">
         <MenuButton aria-label={'theme'}>
           <DarkModeSwitch
             checked={darkModeChecked}
             // the icon only opens the menu; the theme changes when an option is picked
             onChange={() => {}}
-            onClick={() => setMenuOpen(!menuOpen)}
             size={24}
           />
         </MenuButton>
         <Transition
-          show={menuOpen}
           as={Fragment}
           enter="transition-all ease-out duration-300"
           enterFrom="opacity-0 scale-95 translate-y-[-10px]"
@@ -86,14 +74,14 @@ const ThemeSwitch = () => {
           leaveFrom="opacity-100 scale-100 translate-y-0"
           leaveTo="opacity-0 scale-95 translate-y-[10px]"
         >
-          <MenuItems className="absolute right-0 z-50 mt-2 w-32 origin-top-right divide-y divide-gray-100 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none dark:bg-gray-800">
-            <RadioGroup value={theme} onChange={handleThemeChange}>
+          <MenuItems modal={false} className="absolute right-0 z-50 mt-2 w-32 origin-top-right divide-y divide-gray-100 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none dark:bg-gray-800">
+            <RadioGroup value={theme} onChange={setTheme}>
               <div className="p-1">
                 <Radio value={Theme.LIGHT}>
                   <MenuItem>
                     {({ focus }) => (
                       <button
-                        onClick={() => handleThemeChange(Theme.LIGHT)}
+                        onClick={() => setTheme(Theme.LIGHT)}
                         className={`${
                           focus
                             ? 'bg-gray-100 dark:bg-gray-600'
@@ -110,7 +98,7 @@ const ThemeSwitch = () => {
                   <MenuItem>
                     {({ focus }) => (
                       <button
-                        onClick={() => handleThemeChange(Theme.DARK)}
+                        onClick={() => setTheme(Theme.DARK)}
                         className={`${
                           focus
                             ? 'bg-gray-100 dark:bg-gray-600'
@@ -127,7 +115,7 @@ const ThemeSwitch = () => {
                   <MenuItem>
                     {({ focus }) => (
                       <button
-                        onClick={() => handleThemeChange(Theme.SYSTEM)}
+                        onClick={() => setTheme(Theme.SYSTEM)}
                         className={`${
                           focus
                             ? 'bg-gray-100 dark:bg-gray-600'
