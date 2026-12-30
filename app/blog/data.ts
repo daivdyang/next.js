@@ -26,8 +26,10 @@ export const mdFileList = [
   { date: '2019-01-08-01.md' },
 ]
 
-// markdown file path
-const getUrl = (date: string) => `https://github.com/daivdyang/next.js/raw/refs/heads/main/posts/${date}`
+// Markdown file path. A deployment reads the posts of its own commit: the URL of `main` stays the same
+// after a push, so GitHub's or the build's cache could still return the previous version.
+const ref = process.env.POSTS_COMMIT || 'refs/heads/main'
+const getUrl = (date: string) => `https://github.com/daivdyang/next.js/raw/${ref}/posts/${date}`
 
 type MarkDownInfo = {
   /** create date */
