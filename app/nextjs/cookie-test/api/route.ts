@@ -16,6 +16,9 @@ export async function GET(request: Request) {
   cookie.set('key', data, { maxAge: 10, httpOnly: true })
   cookie.set('key2', 'data123', { maxAge: 100 })
 
-  // redirect back origin url and set cookie to client
-  redirect('/nextjs/cookie-test')
+  // redirect back to the page and set cookie to client
+  // `?done=1` is required: on client-side navigation the router already counts /nextjs/cookie-test
+  // as the current page (sent in the next-router-state-tree header), so redirecting to that exact
+  // URL makes the server skip the page content and leaves it blank
+  redirect('/nextjs/cookie-test?done=1')
 }
