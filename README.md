@@ -30,6 +30,12 @@ npm run dev        # http://localhost:3000
 | `npm run preview` | 以 OpenNext 建置，並在本機的 Cloudflare 執行環境（workerd）預覽 |
 | `npm run deploy` | 以 OpenNext 建置並部署到 Cloudflare Workers |
 
+### 環境變數
+
+| 變數 | 說明 |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | 網站的正式網址（例如 `https://example.com`），用於 canonical、Open Graph、`sitemap.xml` 與 `robots.txt`。在 build 時讀取，未設定時為 `http://localhost:3000` |
+
 ## 撰寫文章
 
 1. 在 `posts/` 新增 Markdown 檔，檔名格式為 `YYYY-MM-DD-NN.md`。內容要以 `# 標題` 開頭（frontmatter 之後），這行會作為文章標題。
@@ -59,7 +65,9 @@ npm run dev        # http://localhost:3000
 | Deploy command | `npx opennextjs-cloudflare deploy` |
 | Non-production branch deploy command | `npx opennextjs-cloudflare upload` |
 
-**手動部署**：
+並在 Workers Builds 的 build 變數（Build variables）設定 `NEXT_PUBLIC_SITE_URL`。不能只設在 Worker 的執行期變數，因為這些頁面在 build 時就已產生。
+
+**手動部署**（同樣需要先設定 `NEXT_PUBLIC_SITE_URL`）：
 
 ```bash
 npx wrangler login   # 第一次需要
@@ -76,6 +84,7 @@ npm run deploy
 app/
   blog/            部落格列表與文章頁，文章清單、摘要與 frontmatter 處理
   nextjs/          Next.js 練習：目錄頁與各個練習頁（basic/、isr/ 等，網址為 /nextjs/<名稱>）
+  sitemap.ts / robots.ts   產生 /sitemap.xml 與 /robots.txt
   layout.tsx       根版面（含避免深色模式閃白的主題 script）
 components/        共用元件（導覽列、主題切換、Markdown 元件等）
 posts/             文章 Markdown

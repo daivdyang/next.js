@@ -6,6 +6,7 @@ import { themeScript } from '@/components/theme/themeScript'
 import SectionContainer from '@/components/SectionContainer'
 import Header from '@/components/navigation/Header'
 import Footer from '@/components/navigation/Footer'
+import { SITE_NAME, SITE_URL } from '@/data/site'
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -19,7 +20,12 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Knock Space",
+  // relative URLs in metadata (canonical, Open Graph) are resolved against this
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_NAME,
+    template: `%s | ${SITE_NAME}`,
+  },
   description: "Knock blogs",
 };
 

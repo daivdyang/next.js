@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { unified } from 'unified'
 import remarkParse from 'remark-parse'
 import remarkGfm from 'remark-gfm'
@@ -5,6 +6,7 @@ import remark2rehype from 'remark-rehype'
 import rehypeStringify from 'rehype-stringify'
 import { mdCache } from '../data'
 import { notFound } from 'next/navigation'
+import { SITE_NAME } from '@/data/site'
 // import addClasses from 'rehype-add-classes'
 
 export async function generateStaticParams() {
@@ -18,7 +20,36 @@ function replaceImageUrl(input: string) {
   return input.replace(/\.{2}\/public\/img\/posts/gim, 'https://raw.githubusercontent.com/daivdyang/next.js/main/public/img/posts')
 }
 
-export default async function Page({ params } :{ params : Promise<{ date: string }> }) {
+type PageProps = { params: Promise<{ date: string }> }
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { date } = await params
+  // same cached list as the page, so this does not fetch the posts again
+  const post = (await mdCache()).find(post => post.date === date)
+  // the page itself responds with notFound()
+  if (!post) return {}
+
+  const { title, displayDate } = post
+  // some posts have no paragraph to summarize; leave it out and inherit the site description
+  const description = post.description || undefined
+  const url = `/blog/${date}`
+
+  return {
+    title,
+    ...(description && { description }),
+    alternates: { canonical: url },
+    openGraph: {
+      type: 'article',
+      siteName: SITE_NAME,
+      title,
+      description,
+      url,
+      publishedTime: displayDate,
+    },
+  }
+}
+
+export default async function Page({ params }: PageProps) {
   const { date } = await params
   const list = await mdCache()
   const post = list.find(post => post.date === date)
