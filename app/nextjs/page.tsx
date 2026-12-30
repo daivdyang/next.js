@@ -33,6 +33,9 @@ export default async function Page() {
           <li className="mb-2">
             <Link href={'/nextjs/vibrate'}>Mobile Vibrate Test</Link>
           </li>
+          <li className="mb-2">
+            <Link href={'/nextjs/error-handling'}>Error Handling</Link>
+          </li>
           {/* <li className="mb-2">
             <Link href={'/nextjs/products/A'}>Test StaticParams Page</Link>
           </li>
