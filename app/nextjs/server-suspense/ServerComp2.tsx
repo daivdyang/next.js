@@ -1,4 +1,4 @@
-import { genData } from '@/app/lib/data'
+import { genData } from '../lib/data'
 
 export async function ServerComp2() {
   console.log('exec ServerComp2')

@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { VISIT_COOKIE, VISIT_HEADER } from './app/middleware-test/constants'
+import { VISIT_COOKIE, VISIT_HEADER } from './app/nextjs/middleware-test/constants'
 
-// Middleware practice, shown on the /middleware-test page.
-// Only paths under /middleware-test run through this function (see config.matcher).
+// Middleware practice, shown on the /nextjs/middleware-test page.
+// Only paths under /nextjs/middleware-test run through this function (see config.matcher).
 
 // Cross-origin requests get Access-Control-Allow-Origin only from these origins.
 // Try it from the browser console on https://nextjs.org:
-//   fetch('https://<this site>/middleware-test/api').then(r => r.json())
+//   fetch('https://<this site>/nextjs/middleware-test/api').then(r => r.json())
 const allowedOrigins = ['https://nextjs.org', 'http://localhost:3000']
 
 const corsOptions = {
@@ -30,8 +30,8 @@ export function middleware(request: NextRequest) {
     return new NextResponse(null, { status: 204, headers: corsHeaders })
   }
 
-  // 2. respond directly from middleware: there is no app/middleware-test/api route
-  if (request.nextUrl.pathname === '/middleware-test/api') {
+  // 2. respond directly from middleware: there is no app/nextjs/middleware-test/api route
+  if (request.nextUrl.pathname === '/nextjs/middleware-test/api') {
     return NextResponse.json(
       { message: 'response from middleware', method: request.method, time: new Date().toISOString() },
       { headers: { ...corsHeaders, 'x-data-test': 'abc' } },
@@ -50,10 +50,10 @@ export function middleware(request: NextRequest) {
 
   const response = NextResponse.next({ request: { headers: requestHeaders } })
   response.headers.set('x-middleware-demo', 'hello from middleware')
-  response.cookies.set(VISIT_COOKIE, String(visits), { path: '/middleware-test', maxAge: 60 * 60 })
+  response.cookies.set(VISIT_COOKIE, String(visits), { path: '/nextjs/middleware-test', maxAge: 60 * 60 })
   return response
 }
 
 export const config = {
-  matcher: ['/middleware-test/:path*'],
+  matcher: ['/nextjs/middleware-test/:path*'],
 }

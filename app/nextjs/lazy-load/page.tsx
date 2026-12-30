@@ -6,7 +6,7 @@ import styles from './styles.module.css';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 
-const ClientComponent = dynamic(() => import('../../components/Hello').then((mod) => mod.Hello))
+const ClientComponent = dynamic(() => import('@/components/Hello').then((mod) => mod.Hello))
 
 export default function Page() {
     const [show, setShow] = useState(false)

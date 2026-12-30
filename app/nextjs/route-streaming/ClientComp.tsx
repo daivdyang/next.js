@@ -30,7 +30,7 @@ export default function ClientComp(props: { method: 'Get' | 'Post' }) {
   function onClick() {
     const { method } = props
     setLoading(true)
-    fetch('/route-streaming/api', { method }).then(res => {
+    fetch('/nextjs/route-streaming/api', { method }).then(res => {
       const reader = res.body?.getReader()
       if (reader) {
         dumpData(reader)

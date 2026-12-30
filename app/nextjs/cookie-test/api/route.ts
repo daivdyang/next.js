@@ -17,5 +17,5 @@ export async function GET(request: Request) {
   cookie.set('key2', 'data123', { maxAge: 100 })
 
   // redirect back origin url and set cookie to client
-  redirect('/cookie-test')
+  redirect('/nextjs/cookie-test')
 }

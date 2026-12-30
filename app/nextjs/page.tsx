@@ -6,50 +6,50 @@ export default async function Page() {
       <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
         <ol className="list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
           <li className="mb-2">
-            <Link href={'/basic'}>Basic</Link>
+            <Link href={'/nextjs/basic'}>Basic</Link>
           </li>
           <li className="mb-2">
-            <Link href={'/lazy-load'}>Lazy Load Client Component</Link>
+            <Link href={'/nextjs/lazy-load'}>Lazy Load Client Component</Link>
           </li>
           <li className="mb-2">
-            <Link href={'/parallel-routes'}>Parallel Routes</Link>
+            <Link href={'/nextjs/parallel-routes'}>Parallel Routes</Link>
           </li>
           <li className="mb-2">
-            <Link href={'/isr/1'}>ISR [Build Time id(1|2|3)]</Link>
+            <Link href={'/nextjs/isr/1'}>ISR [Build Time id(1|2|3)]</Link>
           </li>
           <li className="mb-2">
-            <Link href={'/isr/777'}>ISR [Runtime Time id not (1|2|3)]</Link>
+            <Link href={'/nextjs/isr/777'}>ISR [Runtime Time id not (1|2|3)]</Link>
           </li>
           <li className="mb-2">
-            <Link href={'/cookie-test'}>Cookie Test</Link>
+            <Link href={'/nextjs/cookie-test'}>Cookie Test</Link>
           </li>
           <li className="mb-2">
             {/* no prefetch: each request through middleware bumps the visit counter */}
-            <Link href={'/middleware-test'} prefetch={false}>Middleware Test</Link>
+            <Link href={'/nextjs/middleware-test'} prefetch={false}>Middleware Test</Link>
           </li>
           <li className="mb-2">
-            <Link href={'/route-streaming'}>Route Streaming</Link>
+            <Link href={'/nextjs/route-streaming'}>Route Streaming</Link>
           </li>
           <li className="mb-2">
-            <Link href={'/vibrate'}>Mobile Vibrate Test</Link>
+            <Link href={'/nextjs/vibrate'}>Mobile Vibrate Test</Link>
           </li>
           {/* <li className="mb-2">
-            <Link href={'/products/A'}>Test StaticParams Page</Link>
+            <Link href={'/nextjs/products/A'}>Test StaticParams Page</Link>
           </li>
           <li className="mb-2">
-            <Link href={'/products/A/P1'}>Test StaticParams Page2</Link>
+            <Link href={'/nextjs/products/A/P1'}>Test StaticParams Page2</Link>
           </li>
           <li className="mb-2">
-            <Link href={'/products/A3'}>Test DynamicParams Page</Link>
+            <Link href={'/nextjs/products/A3'}>Test DynamicParams Page</Link>
           </li>
           <li className="mb-2">
-            <Link href={'/products/E/P4'}>Test DynamicParams Page2</Link>
+            <Link href={'/nextjs/products/E/P4'}>Test DynamicParams Page2</Link>
           </li> */}
           <li className="mb-2 mt-[2000px]">
-            <Link href={'/server-suspense'} prefetch={false}>Server Component + Suspense</Link>
+            <Link href={'/nextjs/server-suspense'} prefetch={false}>Server Component + Suspense</Link>
           </li>
           <li className="mb-2">
-            <Link href={'/server-action'} prefetch={true}>Server Action(if in viewport will fetch js + rsc)</Link>
+            <Link href={'/nextjs/server-action'} prefetch={true}>Server Action(if in viewport will fetch js + rsc)</Link>
           </li>
         </ol>
       </main>

@@ -75,12 +75,11 @@ npm run deploy
 ```
 app/
   blog/            部落格列表與文章頁，文章清單、摘要與 frontmatter 處理
-  nextjs/          練習頁目錄
-  basic/ isr/ ...  各個練習頁
+  nextjs/          Next.js 練習：目錄頁與各個練習頁（basic/、isr/ 等，網址為 /nextjs/<名稱>）
   layout.tsx       根版面（含避免深色模式閃白的主題 script）
 components/        共用元件（導覽列、主題切換、Markdown 元件等）
 posts/             文章 Markdown
-middleware.ts      Middleware 練習，只作用於 /middleware-test
+middleware.ts      Middleware 練習，只作用於 /nextjs/middleware-test
 open-next.config.ts / wrangler.jsonc   Cloudflare 部署設定
 AGENTS.md          由 next dev 自動產生，給 AI 程式助理的 Next.js 提示
 ```

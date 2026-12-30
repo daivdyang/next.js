@@ -11,13 +11,13 @@ export default async function Page() {
   const headerVisits = headerList.get(VISIT_HEADER) ?? '(無，middleware 沒有執行)'
   const host = headerList.get('host') ?? 'localhost:3000'
   const proto = headerList.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https')
-  const apiUrl = `${proto}://${host}/middleware-test/api`
+  const apiUrl = `${proto}://${host}/nextjs/middleware-test/api`
 
   return (
     <div className="p-4">
       <div className="text-[1.5rem]">[Middleware Test]</div>
       <div className="p-2">
-        此頁及其下的路徑會先經過根目錄的 middleware.ts（matcher: /middleware-test/:path*），以下示範 middleware 的三種用法．
+        此頁及其下的路徑會先經過根目錄的 middleware.ts（matcher: /nextjs/middleware-test/:path*），以下示範 middleware 的三種用法．
       </div>
 
       <section className="p-2">
@@ -34,7 +34,7 @@ export default async function Page() {
       <section className="p-2">
         <div className="text-[1.2rem] font-bold">2. 直接由 middleware 回應</div>
         <div className="py-2">
-          專案中沒有 /middleware-test/api 這個 route，回應的 JSON 與 header x-data-test 是 middleware 直接產生的，請求不會進到頁面或 route handler．
+          專案中沒有 /nextjs/middleware-test/api 這個 route，回應的 JSON 與 header x-data-test 是 middleware 直接產生的，請求不會進到頁面或 route handler．
         </div>
         <FetchDemo />
       </section>
