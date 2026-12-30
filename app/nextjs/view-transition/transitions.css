@@ -1,0 +1,65 @@
+/* The class names come from the props of <ViewTransition>. This is global CSS, because the
+   ::view-transition pseudo-elements belong to the document, so every name has a vt- prefix. */
+
+/* shared element: thumbnail <-> large image */
+::view-transition-group(.vt-morph) {
+  animation-duration: 400ms;
+}
+/* The two images have different aspect ratios. By default each keeps its own, so the taller one
+   sticks out below the other as a ghost: make both fill the animated box instead. */
+::view-transition-old(.vt-morph),
+::view-transition-new(.vt-morph) {
+  height: 100%;
+  object-fit: cover;
+  overflow: clip; /* visible by default, which would show the part cropped by cover */
+}
+
+/* page content: slides left when going forward, right when going back */
+::view-transition-old(.vt-forward) {
+  --vt-offset: -60px;
+  animation: 150ms ease-in both vt-fade reverse, 400ms ease-in-out both vt-slide reverse;
+}
+::view-transition-new(.vt-forward) {
+  --vt-offset: 60px;
+  animation: 210ms ease-out 150ms both vt-fade, 400ms ease-in-out both vt-slide;
+}
+::view-transition-old(.vt-back) {
+  --vt-offset: 60px;
+  animation: 150ms ease-in both vt-fade reverse, 400ms ease-in-out both vt-slide reverse;
+}
+::view-transition-new(.vt-back) {
+  --vt-offset: -60px;
+  animation: 210ms ease-out 150ms both vt-fade, 400ms ease-in-out both vt-slide;
+}
+
+/* Suspense: the fallback leaves quickly, then the content moves up into place */
+::view-transition-old(.vt-reveal-out) {
+  animation: 150ms ease-out both vt-fade reverse;
+}
+::view-transition-new(.vt-reveal-in) {
+  animation: 210ms ease-in 150ms both vt-fade, 400ms ease-out both vt-rise;
+}
+
+@keyframes vt-fade {
+  from { opacity: 0; }
+}
+@keyframes vt-slide {
+  from { translate: var(--vt-offset); }
+}
+@keyframes vt-rise {
+  from { translate: 0 12px; }
+}
+
+/* the overlay shown while animating would otherwise swallow clicks */
+::view-transition {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
