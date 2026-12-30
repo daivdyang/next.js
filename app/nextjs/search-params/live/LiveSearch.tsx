@@ -13,8 +13,20 @@ export function LiveSearch({ initialQuery, children }: { initialQuery: string; c
   const [pending, startTransition] = useTransition()
   const timer = useRef<number | undefined>(undefined)
 
-  // without this, a pending update would navigate back here after leaving the page
-  useEffect(() => () => window.clearTimeout(timer.current), [])
+  // Drop a scheduled search when the user leaves, or it would bring them back here.
+  // Unmounting is too late on a slow network: this page stays mounted until the next one has
+  // loaded, and a search firing in between replaces that navigation. So cancel on link clicks too.
+  useEffect(() => {
+    const cancel = () => window.clearTimeout(timer.current)
+    const onClick = (e: MouseEvent) => {
+      if (e.target instanceof Element && e.target.closest('a')) cancel()
+    }
+    document.addEventListener('click', onClick, true)
+    return () => {
+      document.removeEventListener('click', onClick, true)
+      cancel()
+    }
+  }, [])
 
   const search = (q: string) => {
     window.clearTimeout(timer.current)
