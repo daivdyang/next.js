@@ -11,9 +11,23 @@
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
-  }
-  // Not configured yet, see https://opennext.js.org/cloudflare/caching and /cloudflare/howtos/image
+  },
+  // ISR cache, see open-next.config.ts. OpenNext requires this binding name. The namespace was created with
+  // `wrangler kv namespace create my-nextjs-opennext-cache`; the id is not a secret
+  "kv_namespaces": [
+    {
+      "binding": "NEXT_INC_CACHE_KV",
+      "id": "d5324982ef7e4e9fb1e99cfc666bc342"
+    }
+  ],
+  // lets the Worker request its own stale pages to regenerate them, must match "name" above
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "my-nextjs"
+    }
+  ]
+  // Not configured yet, see https://opennext.js.org/cloudflare/howtos/image
   // - "images": { "binding": "IMAGES" } to optimize next/image with Cloudflare Images,
   //   without it the original image is served
-  // - "r2_buckets" + "services" (WORKER_SELF_REFERENCE) for an ISR cache that supports revalidation
 }

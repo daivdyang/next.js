@@ -50,7 +50,7 @@ npm run dev        # http://localhost:3000
    # 文章標題
    ```
 
-注意：文章在執行時是從 GitHub `main` 分支的 `posts/` 讀取，並快取 24 小時，所以新文章或修改要 push 到 `main` 後才會出現在網站上。
+注意：文章是從 GitHub 讀取，不是讀本機檔案，所以新文章或修改要 push 到 `main` 後才會出現在網站上。Cloudflare 自動部署的版本固定讀取該次 commit 的文章，由下一次部署更新；其他情況（本機、手動部署）讀取 `main`，並快取 24 小時。
 
 支援 GFM（表格等），HackMD 的圖片尺寸語法（例如 `![](url =250x)`）會被移除，圖片以原尺寸顯示。
 
@@ -75,8 +75,13 @@ npx wrangler login   # 第一次需要
 npm run deploy
 ```
 
-- 請使用 `npm run deploy`（或上面的 OpenNext 指令），不要直接執行 `wrangler deploy`：預渲染的頁面要經由 `opennextjs-cloudflare deploy` 才會放進 static assets 快取。
-- 快取使用 OpenNext 的 static assets incremental cache（`open-next.config.ts`），不需要額外的 Cloudflare 資源，但屬於唯讀，不支援 ISR revalidate。
+- 請使用 `npm run deploy`（或上面的 OpenNext 指令），不要直接執行 `wrangler deploy`：預渲染的頁面要經由 `opennextjs-cloudflare deploy` 才會放進 KV 快取。
+- 支援 ISR 定時更新（`revalidate`）：快取放在 Workers KV，頁面逾時後由 memory queue 透過 `WORKER_SELF_REFERENCE` 在背景重新產生（`open-next.config.ts`、`wrangler.jsonc`）。
+  - KV namespace `my-nextjs-opennext-cache` 已建立，id 寫在 `wrangler.jsonc`，不需要再設定。部署到其他帳號時要重新建立並換掉 id，步驟見[工作紀錄第 15 節](docs/2026-12-30-work-log.md)。
+  - KV 寫入後各地不會立即一致，更新後可能要再等約 1 分鐘才看得到。
+  - 免費方案每天可寫入 1,000 次，每次部署約用 150 次，所以 `revalidate` 不要設太短，也避免一天內部署太多次。
+  - 每次部署會新增一份快取，舊的不會自動刪除，清理方式也在第 15 節。
+  - 未設定 tag cache，所以不支援 `revalidateTag` 與 `revalidatePath`。
 - 未設定 `IMAGES` binding，`next/image` 會直接回傳原圖。
 
 ## 專案結構

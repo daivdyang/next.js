@@ -29,6 +29,9 @@ export const mdFileList = [
 // Markdown file path. A deployment reads the posts of its own commit: the URL of `main` stays the same
 // after a push, so GitHub's or the build's cache could still return the previous version.
 const ref = process.env.POSTS_COMMIT || 'refs/heads/main'
+// The content of a commit never changes, so a deployment does not need to regenerate its posts (and their
+// share images) with ISR. Only `main` is checked again, once a day.
+const postsRevalidate = process.env.POSTS_COMMIT ? false : 24 * 3600
 const getUrl = (date: string) => `https://github.com/daivdyang/next.js/raw/${ref}/posts/${date}`
 
 type MarkDownInfo = {
@@ -73,7 +76,7 @@ export const mdCache = cache(async () => {
   const list: MarkDownInfo[] = []
   for (const { date } of mdFileList) {
     const url = getUrl(date)
-    const rawContent = await (await fetch(url, { next: { revalidate: 24 * 3600 } })).text()
+    const rawContent = await (await fetch(url, { next: { revalidate: postsRevalidate } })).text()
     list.push(parsePost(date, rawContent))
   }
 

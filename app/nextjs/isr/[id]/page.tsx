@@ -29,8 +29,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </ul>
           <div>
             PS: 
-            <a className="text-[blue]" href='https://opennext.js.org/cloudflare/caching' target='_blank'>This site uses the OpenNext static assets cache on Cloudflare, which does not support <b>ISR</b> revalidation</a>
-            , only can test on local build & local start
+            <a className="text-[blue]" href='https://opennext.js.org/cloudflare/caching' target='_blank'>本站部署在 Cloudflare Workers，透過 OpenNext 支援 <b>ISR</b></a>
+            ：html存放在Workers KV，逾時後由queue在背景請求Worker重新產生．KV寫入後各地不會立即一致，更新後可能要再等約1分鐘才看得到．開發模式(npm run dev)每次請求都會重新產生，看不出效果
+          </div>
+          <div>
+            PS: 上述的304與下方截圖是<b>next start</b>的行為．Cloudflare上一律返回200，請改看response header的<b>x-opennext-cache</b>：HIT為未逾時，STALE為已逾時(仍返回舊的html，並在背景重新產生)
           </div>
         </div>
       </div>
@@ -61,11 +64,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   )
 }
 
-// the OpenNext static assets cache (open-next.config.ts) is read-only, so revalidation only works on local build & local start;
-// switch to the R2 incremental cache to support ISR on Cloudflare: https://opennext.js.org/cloudflare/caching
+// on Cloudflare this needs the KV incremental cache and the queue in open-next.config.ts
 
 // Next.js will invalidate the cache when a
-// request comes in, at most once every 60 seconds.
-export const revalidate = 60
+// request comes in, at most once every 300 seconds.
+// Every regeneration is a KV write, and the free plan allows 1,000 a day.
+export const revalidate = 300
 
 export const dynamicParams = true // or false, to 404 on unknown paths
