@@ -29,10 +29,12 @@ export default function TypeWriterClient(props: { messages: string[], fontSize: 
   const [content, setContent] = useState<string>()
 
   useEffect(() => {
+    let cancelled = false
     const genContent = typeWriter(props.messages)
 
     function start() {
       genContent.next().then(result => {
+        if (cancelled) return
         const { done, value } = result
         setContent(value)
         if (!done) {
@@ -42,6 +44,10 @@ export default function TypeWriterClient(props: { messages: string[], fontSize: 
     }
 
     start()
+
+    return () => {
+      cancelled = true
+    }
   }, [props.messages])
 
   return (
