@@ -3,7 +3,7 @@
 個人部落格，同時也是 Next.js 功能的練習場。
 
 - `/blog`：技術文章與筆記
-- `/nextjs`：Next.js 各項功能的練習頁（Server / Client Component、ISR、Streaming、Server Action、Middleware 等）
+- `/nextjs`：Next.js 各項功能的練習頁（Server / Client Component、ISR、Streaming、Server Action、Middleware、錯誤處理、攔截路由、View Transitions、登入與權限等）
 
 ## 技術
 
@@ -91,10 +91,14 @@ app/
   blog/            部落格列表與文章頁，文章清單、摘要與 frontmatter 處理
   nextjs/          Next.js 練習：目錄頁與各個練習頁（basic/、isr/ 等，網址為 /nextjs/<名稱>）
   sitemap.ts / robots.ts   產生 /sitemap.xml 與 /robots.txt
+  opengraph-image.tsx      預設的 Open Graph 分享圖（文章另有各自的分享圖）
   layout.tsx       根版面（含避免深色模式閃白的主題 script）
 components/        共用元件（導覽列、主題切換、Markdown 元件等）
+data/              網站名稱與網址、導覽列連結
 posts/             文章 Markdown
-middleware.ts      Middleware 練習，只作用於 /nextjs/middleware-test
+docs/              工作紀錄：各項修改的原因、測試結果、待辦與練習規劃
+middleware.ts      Middleware 練習，作用於 /nextjs/middleware-test，以及 /nextjs/auth 需要登入的頁面
 open-next.config.ts / wrangler.jsonc   Cloudflare 部署設定
-AGENTS.md          由 next dev 自動產生，給 AI 程式助理的 Next.js 提示
+AGENTS.md          給 AI 程式助理的說明：本專案的注意事項，以及由 next dev 自動維護的 Next.js 提示
+CLAUDE.md          讓 Claude Code 讀取 AGENTS.md
 ```
